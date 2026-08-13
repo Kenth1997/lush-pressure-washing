@@ -232,6 +232,19 @@ button.ghost:hover { background: var(--muted); }
 button.sm { padding: 5px 10px; font-size: 12px; }
 button:disabled { opacity: 0.5; cursor: not-allowed; }
 .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+.calc-preview {
+  display: flex;
+  gap: 10px 28px;
+  flex-wrap: wrap;
+  background: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  margin-top: 12px;
+  font-size: 13.5px;
+}
+.calc-preview:empty { display: none; }
+.calc-preview strong { color: var(--text-secondary); font-weight: 600; margin-right: 4px; }
 
 /* ---------- Tables ---------- */
 .table-wrap { overflow-x: auto; }

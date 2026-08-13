@@ -22,12 +22,15 @@ Views.dashboard = {
     const todayS = dashboardRangeStats(jobs, today, today);
     const weekS = dashboardRangeStats(jobs, weekStart, today);
     const monthS = dashboardRangeStats(jobs, monthStart, today);
+    const totalGrossRevenue = jobs.reduce((a, j) => a + (j.revenue || 0), 0);
 
+    // Total Deductions = Chemical Cost + Petrol Cost + Labour Cost (per job.data.js jobCost()).
+    // Net Profit = Gross Revenue - Total Deductions. Profit % = Net Profit / Gross Revenue x 100.
     const monthJobs = jobs.filter(j => (j.date || '').startsWith(today.slice(0, 7)));
-    const monthJobCost = monthJobs.reduce((a, j) => a + jobCost(j), 0);
-    const monthExpenses = expenses.filter(e => (e.date || '').startsWith(today.slice(0, 7))).reduce((a, e) => a + e.amount, 0);
-    const netProfit = monthS.revenue - monthJobCost - monthExpenses;
+    const monthDeductions = monthJobs.reduce((a, j) => a + jobCost(j), 0);
+    const netProfit = monthS.revenue - monthDeductions;
     const margin = pct(netProfit, monthS.revenue);
+    const monthBusinessExpenses = expenses.filter(e => (e.date || '').startsWith(today.slice(0, 7))).reduce((a, e) => a + e.amount, 0);
 
     const pendingJobs = jobs.filter(j => j.status === 'Pending' || j.status === 'Scheduled' || j.status === 'In Progress').length;
     const completedJobs = jobs.filter(j => j.status === 'Completed').length;
@@ -35,7 +38,7 @@ Views.dashboard = {
     const awaitingQuotes = quotes.filter(q => q.status === 'Sent' || q.status === 'Follow-up').length;
     const dueRecurring = recurring.filter(r => r.nextService && daysBetween(today, r.nextService) <= 14).sort((a, b) => (a.nextService || '').localeCompare(b.nextService || ''));
 
-    const avgJobValue = jobs.length ? jobs.reduce((a, j) => a + (j.revenue || 0), 0) / jobs.length : 0;
+    const avgJobValue = jobs.length ? totalGrossRevenue / jobs.length : 0;
     const avgProfit = jobs.length ? jobs.reduce((a, j) => a + jobProfit(j), 0) / jobs.length : 0;
 
     return `
@@ -43,17 +46,25 @@ Views.dashboard = {
       <div><h1>Dashboard</h1><p class="view-sub">${dateLabel(today)} · your business at a glance.</p></div>
     </div>
 
+    <h2 style="margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:0.5px;color:var(--text-secondary);">Gross Revenue</h2>
     <div class="stat-grid" style="margin-bottom:18px;">
-      ${statTile("Today's revenue", fmt(todayS.revenue), todayS.jobs + ' jobs today', true)}
-      ${statTile('This week', fmt(weekS.revenue), weekS.jobs + ' jobs this week')}
-      ${statTile('This month', fmt(monthS.revenue), monthS.jobs + ' jobs this month')}
-      ${statTile('Net profit (month)', fmt(netProfit), fmtPct(margin) + ' margin', false, netProfit < 0)}
-      ${statTile('Expenses (month)', fmt(monthExpenses + monthJobCost), 'incl. chemical/petrol/labour')}
-      ${statTile('Avg job value', fmt(avgJobValue), 'all-time')}
-      ${statTile('Avg profit / job', fmt(avgProfit), 'all-time', false, avgProfit < 0)}
-      ${statTile('Pending jobs', String(pendingJobs), completedJobs + ' completed')}
-      ${statTile('Open leads', String(openLeads), 'in the pipeline')}
-      ${statTile('Quotes awaiting reply', String(awaitingQuotes), 'sent or following up')}
+      ${statTile("Today's Gross Revenue", fmt(todayS.revenue), todayS.jobs + ' jobs today', true)}
+      ${statTile("This Week's Gross Revenue", fmt(weekS.revenue), weekS.jobs + ' jobs this week', true)}
+      ${statTile("This Month's Gross Revenue", fmt(monthS.revenue), monthS.jobs + ' jobs this month', true)}
+      ${statTile('Total Gross Revenue', fmt(totalGrossRevenue), jobs.length + ' jobs all-time', true)}
+    </div>
+
+    <h2 style="margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:0.5px;color:var(--text-secondary);">This Month's Financials</h2>
+    <div class="stat-grid" style="margin-bottom:18px;">
+      ${statTile('Total Deductions', fmt(monthDeductions), 'chemical + petrol + labour')}
+      ${statTile('Net Profit', fmt(netProfit), 'Gross Revenue − Total Deductions', false, netProfit < 0)}
+      ${statTile('Profit %', fmtPct(margin), 'Net Profit ÷ Gross Revenue', false, margin != null && margin < 0)}
+      ${statTile('Business Expenses', fmt(monthBusinessExpenses), 'separate from job deductions')}
+      ${statTile('Avg Job Value', fmt(avgJobValue), 'all-time')}
+      ${statTile('Avg Profit / Job', fmt(avgProfit), 'all-time', false, avgProfit < 0)}
+      ${statTile('Pending Jobs', String(pendingJobs), completedJobs + ' completed')}
+      ${statTile('Open Leads', String(openLeads), 'in the pipeline')}
+      ${statTile('Quotes Awaiting Reply', String(awaitingQuotes), 'sent or following up')}
     </div>
 
     <div class="panel">

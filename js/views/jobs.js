@@ -56,15 +56,16 @@ Views.jobs = {
           <label>Recurring customer?</label>
           <button type="button" id="job-recurring-btn" class="ghost" style="width:100%;border:1px solid var(--border);" onclick="toggleJobRecurring()">Not recurring</button>
         </div>
-        <div><label>Revenue ($)</label><input type="number" id="job-revenue" step="0.01" min="0" placeholder="0.00" /></div>
+        <div><label>Gross Revenue ($)</label><input type="number" id="job-revenue" step="0.01" min="0" placeholder="0.00" oninput="updateJobCalcPreview()" /></div>
         <div><label>Chemical (litres)</label><input type="number" id="job-chemical" step="0.1" min="0" placeholder="0" oninput="jobAutoPrice('chemical')" /></div>
-        <div><label>Chemical price ($)</label><input type="number" id="job-chemical-price" step="0.01" min="0" placeholder="0.00" /></div>
+        <div><label>Chemical cost ($)</label><input type="number" id="job-chemical-price" step="0.01" min="0" placeholder="0.00" oninput="updateJobCalcPreview()" /></div>
         <div><label>Petrol (litres)</label><input type="number" id="job-petrol" step="0.1" min="0" placeholder="0" oninput="jobAutoPrice('petrol')" /></div>
-        <div><label>Petrol price ($)</label><input type="number" id="job-petrol-price" step="0.01" min="0" placeholder="0.00" /></div>
+        <div><label>Petrol cost ($)</label><input type="number" id="job-petrol-price" step="0.01" min="0" placeholder="0.00" oninput="updateJobCalcPreview()" /></div>
         <div><label>Hours worked</label><input type="number" id="job-hours" step="0.25" min="0" placeholder="0" oninput="jobAutoPrice('labour')" /></div>
-        <div><label>Labour price ($)</label><input type="number" id="job-labour-price" step="0.01" min="0" placeholder="0.00" /></div>
+        <div><label>Labour cost ($)</label><input type="number" id="job-labour-price" step="0.01" min="0" placeholder="0.00" oninput="updateJobCalcPreview()" /></div>
         <div style="grid-column: 1 / -1;"><label>Notes (optional)</label><input type="text" id="job-notes" placeholder="Anything to remember" /></div>
       </div>
+      <div class="calc-preview" id="job-calc-preview"></div>
       <div class="row" style="margin-top:12px;">
         <div>
           <label>Before photos</label>
@@ -98,8 +99,8 @@ Views.jobs = {
         <table>
           <thead><tr>
             <th>Date</th><th>Status</th><th>Customer</th><th>Address</th><th>Employee</th><th>Service</th>
-            <th class="num">Revenue</th><th class="num">Chemical</th><th class="num">Petrol</th><th class="num">Labour</th>
-            <th class="num">Deductions</th><th class="num">Profit</th><th class="num">Profit %</th><th>Source</th><th>Photos</th><th>Notes</th><th></th>
+            <th class="num">Revenue</th><th class="num">Chemical (L)</th><th class="num">Chemical $</th><th class="num">Petrol (L)</th><th class="num">Petrol $</th><th class="num">Labour (H)</th><th class="num">Labour $</th>
+            <th class="num">Total Deductions</th><th class="num">Profit</th><th class="num">Profit %</th><th>Source</th><th>Photos</th><th>Notes</th><th></th>
           </tr></thead>
           <tbody id="jobs-tbody"></tbody>
         </table>
@@ -125,6 +126,7 @@ function jobAutoPrice(kind) {
     const qty = parseFloat(document.getElementById('job-hours').value) || 0;
     document.getElementById('job-labour-price').value = (qty * rates.labour).toFixed(2);
   }
+  updateJobCalcPreview();
 }
 
 function toggleJobRecurring() {
@@ -234,6 +236,7 @@ function editJob(id) {
   jobFormPhotosAfter = (job.photosAfter || []).slice();
   renderJobPhotoPreview('before');
   renderJobPhotoPreview('after');
+  updateJobCalcPreview();
   document.getElementById('job-form-title').textContent = 'Edit Job';
   document.querySelector('.panel .btn-row .primary').textContent = 'Update Job';
   document.getElementById('job-edit-indicator').style.display = 'inline';
@@ -278,6 +281,7 @@ function resetJobForm(rerender) {
   setJobRecurringUI(false);
   renderJobPhotoPreview('before');
   renderJobPhotoPreview('after');
+  updateJobCalcPreview();
   document.getElementById('job-form-title').textContent = 'Log a Job';
   const saveBtn = document.querySelector('.panel .btn-row .primary');
   if (saveBtn) saveBtn.textContent = 'Save Job';
@@ -309,6 +313,21 @@ function renderJobsTable() {
     return;
   }
   empty.style.display = 'none';
+
+  const JOBS_TABLE_COLS = 20;
+
+  // Monthly aggregates so the divider row can show each month's totals.
+  const monthAgg = {};
+  filtered.forEach(j => {
+    const m = (j.date || '').slice(0, 7);
+    if (!monthAgg[m]) monthAgg[m] = { jobs: 0, revenue: 0, deductions: 0, profit: 0 };
+    const c = jobCost(j);
+    monthAgg[m].jobs++;
+    monthAgg[m].revenue += j.revenue || 0;
+    monthAgg[m].deductions += c;
+    monthAgg[m].profit += (j.revenue || 0) - c;
+  });
+
   let lastMonth = null;
   tbody.innerHTML = filtered.map(job => {
     const cost = jobCost(job);
@@ -318,7 +337,13 @@ function renderJobsTable() {
     let divider = '';
     const m = (job.date || '').slice(0, 7);
     if (m && m !== lastMonth) {
-      divider = `<tr><td colspan="17" style="background:var(--muted);font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:0.5px;color:var(--text-secondary);">${monthLabel(m)}</td></tr>`;
+      const agg = monthAgg[m];
+      divider = `<tr><td colspan="${JOBS_TABLE_COLS}" style="background:var(--muted);font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:0.5px;color:var(--text-secondary);">
+        ${m ? monthLabel(m) : 'Undated'}
+        <span style="float:right;font-weight:600;text-transform:none;letter-spacing:0.2px;font-size:12px;">
+          ${agg.jobs} job${agg.jobs === 1 ? '' : 's'} · Gross Revenue ${fmt(agg.revenue)} · Deductions ${fmt(agg.deductions)} · Profit <span class="${agg.profit >= 0 ? 'pos' : 'neg'}">${fmt(agg.profit)}</span>
+        </span>
+      </td></tr>`;
       lastMonth = m;
     }
     const photoCount = (job.photosBefore?.length || 0) + (job.photosAfter?.length || 0);
@@ -330,9 +355,12 @@ function renderJobsTable() {
       <td>${escapeHTML(job.employee || '—')}</td>
       <td>${escapeHTML(job.serviceType || '—')}</td>
       <td class="num">${fmt(job.revenue)}</td>
-      <td class="num">${Number(job.chemical || 0).toFixed(1)}L · ${fmt(chemPrice(job))}</td>
-      <td class="num">${Number(job.petrol || 0).toFixed(1)}L · ${fmt(petrolPrice(job))}</td>
-      <td class="num">${Number(job.hours || 0).toFixed(2)}h · ${fmt(labourPrice(job))}</td>
+      <td class="num">${Number(job.chemical || 0).toFixed(1)}</td>
+      <td class="num">${fmt(chemPrice(job))}</td>
+      <td class="num">${Number(job.petrol || 0).toFixed(1)}</td>
+      <td class="num">${fmt(petrolPrice(job))}</td>
+      <td class="num">${Number(job.hours || 0).toFixed(2)}</td>
+      <td class="num">${fmt(labourPrice(job))}</td>
       <td class="num">${fmt(cost)}</td>
       <td class="num ${profitClass}">${fmt(profit)}</td>
       <td class="num ${profitClass}">${profitPct}</td>
@@ -347,17 +375,37 @@ function renderJobsTable() {
   }).join('');
 }
 
+// Live-updating Total Deductions / Net Profit / Profit % preview while
+// logging or editing a job — recalculates on every relevant keystroke.
+function updateJobCalcPreview() {
+  const el = document.getElementById('job-calc-preview');
+  if (!el) return;
+  const revenue = parseFloat(document.getElementById('job-revenue').value) || 0;
+  const chem = parseFloat(document.getElementById('job-chemical-price').value) || 0;
+  const pet = parseFloat(document.getElementById('job-petrol-price').value) || 0;
+  const lab = parseFloat(document.getElementById('job-labour-price').value) || 0;
+  const deductions = chem + pet + lab;
+  const profit = revenue - deductions;
+  const profitClass = profit >= 0 ? 'pos' : 'neg';
+  const marginText = revenue > 0 ? fmtPct(pct(profit, revenue)) : '—';
+  el.innerHTML = `
+    <span><strong>Total Deductions:</strong> ${fmt(deductions)}</span>
+    <span><strong>Net Profit:</strong> <span class="${profitClass}">${fmt(profit)}</span></span>
+    <span><strong>Profit %:</strong> <span class="${profitClass}">${marginText}</span></span>
+  `;
+}
+
 function exportJobsCSV() {
   const filtered = jobFilteredList();
   if (!filtered.length) return alert('No jobs to export.');
-  const header = ['Date','Status','Customer','Address','Employee','Service','Revenue','Chemical ($)','Chemical (L)','Petrol ($)','Petrol (L)','Labour ($)','Hours','Total Deductions','Profit','Profit %','Source','Recurring','Notes'];
+  const header = ['Date','Status','Customer','Address','Employee','Service','Gross Revenue','Chemical (L)','Chemical $','Petrol (L)','Petrol $','Labour (H)','Labour $','Total Deductions','Net Profit','Profit %','Source','Recurring','Notes'];
   const rows = filtered.map(j => {
     const cost = jobCost(j);
     const profit = jobProfit(j);
     return [
       j.date, j.status || 'Pending', j.customer, j.address || '', j.employee || '', j.serviceType || '',
-      Number(j.revenue || 0).toFixed(2), chemPrice(j).toFixed(2), Number(j.chemical || 0).toFixed(1),
-      petrolPrice(j).toFixed(2), Number(j.petrol || 0).toFixed(1), labourPrice(j).toFixed(2), Number(j.hours || 0).toFixed(2),
+      Number(j.revenue || 0).toFixed(2), Number(j.chemical || 0).toFixed(1), chemPrice(j).toFixed(2),
+      Number(j.petrol || 0).toFixed(1), petrolPrice(j).toFixed(2), Number(j.hours || 0).toFixed(2), labourPrice(j).toFixed(2),
       cost.toFixed(2), profit.toFixed(2), j.revenue > 0 ? fmtPct(pct(profit, j.revenue)) : '',
       j.source || '', j.recurring ? 'Yes' : 'No', j.notes || ''
     ];
