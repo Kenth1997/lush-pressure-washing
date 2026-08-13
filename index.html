@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Lush Pressure Washing — Business OS</title>
+
+<!-- PWA: installable + offline app shell -->
+<link rel="manifest" href="manifest.json" />
+<meta name="theme-color" content="#1D1BC7" />
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" />
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Lush Business OS" />
+
+<link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+<div class="app-shell">
+  <div class="sidebar-backdrop" id="sidebar-backdrop" onclick="closeMobileNav()"></div>
+  <aside class="sidebar" id="sidebar"></aside>
+
+  <div class="main-col">
+    <div class="topbar">
+      <button class="hamburger" onclick="toggleMobileNav()" aria-label="Open menu">☰</button>
+      <strong id="topbar-title">Dashboard</strong>
+      <span style="width:32px;"></span>
+    </div>
+    <main class="view-root" id="view-root"></main>
+  </div>
+</div>
+
+<!-- Core -->
+<script src="js/utils.js"></script>
+<script src="js/data.js"></script>
+<script src="js/logo.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/router.js"></script>
+
+<!-- Views (order matters: jobs.js defines jobOptionsHTML used by several others;
+     recurring.js defines recurringDueBadge used by dashboard.js) -->
+<script src="js/views/jobs.js"></script>
+<script src="js/views/leads.js"></script>
+<script src="js/views/customers.js"></script>
+<script src="js/views/quotes.js"></script>
+<script src="js/views/recurring.js"></script>
+<script src="js/views/employees.js"></script>
+<script src="js/views/expenses.js"></script>
+<script src="js/views/dashboard.js"></script>
+<script src="js/views/reports.js"></script>
+<script src="js/views/settings.js"></script>
+
+<script>
+  renderApp();
+  if ('serviceWorker' in navigator) {
+    // file:// has no origin for a service worker to register against — only
+    // register once this is actually served over http(s).
+    if (location.protocol !== 'file:') {
+      window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+    }
+  }
+</script>
+</body>
+</html>
