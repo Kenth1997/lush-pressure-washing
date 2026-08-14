@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Lush Pressure Washing — Business OS</title>
+<title>Lush Pressure Washing — Business Tracker</title>
 
 <!-- PWA: installable + offline app shell -->
 <link rel="manifest" href="manifest.json" />
@@ -13,54 +13,1122 @@
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<meta name="apple-mobile-web-app-title" content="Lush Business OS" />
+<meta name="apple-mobile-web-app-title" content="Lush Tracker" />
 
-<link rel="stylesheet" href="css/styles.css" />
+<style>
+  :root {
+    color-scheme: light;
+    --brand-blue: #1D1BC7;
+    --brand-blue-hover: #16149c;
+    --brand-blue-light: #eceafd;
+    --ink: #0a0a0b;
+    --bg: #f4f5f7;
+    --panel: #ffffff;
+    --border: #e4e6eb;
+    --text: #16181d;
+    --text-secondary: #666b76;
+    --text-faint: #9aa0aa;
+    --success: #1c8a4b;
+    --success-bg: #e9f7ef;
+    --danger: #c72c37;
+    --danger-bg: #fdecec;
+    --warning: #a8720a;
+    --warning-bg: #fff3d9;
+    --muted: #f1f2f5;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --shadow-sm: 0 1px 3px rgba(16,18,22,0.06);
+    --shadow-md: 0 8px 24px rgba(16,18,22,0.10);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  header {
+    background: linear-gradient(120deg, #07070a 0%, #0d0c2e 45%, var(--brand-blue) 130%);
+    color: #fff;
+    padding: 22px 28px;
+    box-shadow: var(--shadow-md);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  header .brand-mark { flex-shrink: 0; display: block; }
+  header .brand-text h1 { margin: 0; font-size: 20px; letter-spacing: 0.3px; }
+  header .brand-text p { margin: 3px 0 0; font-size: 12.5px; opacity: 0.8; }
+  .container {
+    max-width: 1240px;
+    margin: 26px auto;
+    padding: 0 20px 60px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    box-shadow: var(--shadow-sm);
+    min-width: 0;
+  }
+  .panel h2 {
+    margin: 0 0 16px;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--text-secondary);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+  .panel h2 .icon { font-size: 16px; }
+  .row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+  }
+  label { display: block; font-size: 12.5px; color: var(--text-secondary); margin-bottom: 6px; font-weight: 500; }
+  input, select, textarea {
+    width: 100%;
+    padding: 9px 11px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-family: inherit;
+    background: #fff;
+    color: var(--text);
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--brand-blue);
+    box-shadow: 0 0 0 3px var(--brand-blue-light);
+  }
+  button {
+    background: var(--brand-blue);
+    color: #fff;
+    border: none;
+    padding: 10px 18px;
+    border-radius: var(--radius-sm);
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.05s;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  button:hover { background: var(--brand-blue-hover); }
+  button:active { transform: translateY(1px); }
+  button.secondary { background: var(--muted); color: var(--text); }
+  button.secondary:hover { background: #e6e8ed; }
+  button.danger { background: var(--danger-bg); color: var(--danger); }
+  button.danger:hover { background: #f9d7d9; }
+  .actions { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; align-items: center; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 10px 11px; border-bottom: 1px solid var(--border); }
+  th { background: var(--muted); font-weight: 700; color: var(--text-secondary); font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; white-space: nowrap; }
+  tbody tr:hover { background: #fafbfe; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .pos { color: var(--success); font-weight: 700; }
+  .neg { color: var(--danger); font-weight: 700; }
+
+  .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
+  .stat {
+    background: var(--muted);
+    padding: 16px 18px;
+    border-radius: var(--radius);
+    display: flex;
+    align-items: center;
+    gap: 13px;
+  }
+  .stat .stat-icon {
+    width: 40px; height: 40px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0;
+    background: var(--brand-blue-light); color: var(--brand-blue);
+  }
+  .stat.cost .stat-icon { background: var(--warning-bg); color: var(--warning); }
+  .stat.profit .stat-icon { background: var(--success-bg); color: var(--success); }
+  .stat.profit.neg .stat-icon { background: var(--danger-bg); color: var(--danger); }
+  .stat .label { font-size: 11.5px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 3px; }
+  .stat .value { font-size: 21px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stat.revenue .value { color: var(--brand-blue); }
+  .stat.cost .value { color: var(--warning); }
+  .stat.profit .value { color: var(--success); }
+  .stat.profit.neg .value { color: var(--danger); }
+
+  .empty { text-align: center; padding: 32px; color: var(--text-secondary); font-style: italic; }
+  .employee-chip {
+    display: inline-flex; align-items: center; background: var(--muted);
+    border-radius: 20px; padding: 6px 10px 6px 14px; margin: 4px 6px 4px 0; font-size: 13px;
+  }
+  .employee-chip button { background: transparent; color: var(--danger); padding: 0 4px 0 8px; font-size: 16px; line-height: 1; }
+  .employee-chip button:hover { background: transparent; color: #a41f28; }
+  .icon-btn { background: transparent; color: var(--text-secondary); border: 1px solid transparent; padding: 5px 9px; font-size: 13px; margin-right: 4px; }
+  .icon-btn:hover { background: var(--muted); color: var(--text); }
+  .icon-btn.danger { color: var(--danger); }
+  td.notes-cell { min-width: 180px; max-width: 300px; white-space: normal; word-break: break-word; }
+  td.actions-cell { white-space: nowrap; text-align: right; padding-left: 16px; }
+
+  .recurring-toggle {
+    background: var(--muted); color: var(--text-secondary); border: 2px solid var(--border);
+    padding: 8px 14px; border-radius: var(--radius-sm); font-size: 14px; font-weight: 600;
+    width: 100%; justify-content: center;
+  }
+  .recurring-toggle:hover { border-color: var(--brand-blue); color: var(--brand-blue); background: var(--muted); }
+  .recurring-toggle.active { background: var(--brand-blue-light); border-color: var(--brand-blue); color: var(--brand-blue); }
+
+  tbody tr.recurring { background: var(--brand-blue-light); border-left: 4px solid var(--brand-blue); }
+  tbody tr.recurring:hover { background: #e2dffc; }
+  .badge-recurring {
+    display: inline-block; background: var(--brand-blue); color: #fff; font-size: 10px; font-weight: 700;
+    padding: 2px 7px; border-radius: 20px; margin-left: 6px; text-transform: uppercase; letter-spacing: 0.3px; vertical-align: middle;
+  }
+
+  .status-toggle {
+    background: #fff5d6; color: #8a6500; border: 2px solid #e8c060;
+    padding: 8px 14px; border-radius: var(--radius-sm); font-size: 14px; font-weight: 600; width: 100%; justify-content: center;
+  }
+  .status-toggle:hover { background: #ffeab8; }
+  .status-toggle.finished { background: var(--success-bg); border-color: var(--success); color: var(--success); }
+  .status-toggle.finished:hover { background: #d7f0e1; }
+
+  .badge-status { display: inline-block; font-size: 10.5px; font-weight: 700; padding: 3px 8px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.3px; cursor: pointer; white-space: nowrap; }
+  .badge-status.pending { background: #fff5d6; color: #8a6500; border: 1px solid #e8c060; }
+  .badge-status.finished { background: var(--success-bg); color: var(--success); border: 1px solid #bfe6cf; }
+
+  tr.month-divider td {
+    background: linear-gradient(90deg, var(--ink), var(--brand-blue));
+    color: #fff; font-weight: 700; font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.6px;
+    padding: 11px 14px; border-bottom: none;
+  }
+  tr.month-divider:hover td { background: linear-gradient(90deg, var(--ink), var(--brand-blue)); }
+  tr.month-divider .month-stats { float: right; font-weight: 600; font-size: 11.5px; text-transform: none; letter-spacing: 0.2px; opacity: 0.95; }
+
+  .calc-preview {
+    display: flex; gap: 10px 26px; flex-wrap: wrap; background: var(--brand-blue-light);
+    border: 1px solid #cfcbf7; border-radius: var(--radius-sm); padding: 11px 15px; margin-top: 14px; font-size: 13.5px;
+  }
+  .calc-preview strong { color: var(--text-secondary); font-weight: 600; margin-right: 4px; }
+
+  .report { margin-top: 4px; padding: 20px; background: linear-gradient(135deg, #fafbfe, #f0f1fb); border: 1px solid var(--border); border-radius: var(--radius); }
+  .report-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--brand-blue); padding-bottom: 12px; margin-bottom: 18px; }
+  .report-header h3 { margin: 0; font-size: 19px; }
+  .report-section { margin-bottom: 22px; }
+  .report-section h4 { margin: 0 0 10px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--text-secondary); border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+  .report-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+  .report-stat { background: #fff; padding: 13px 15px; border-radius: var(--radius-sm); border: 1px solid var(--border); }
+  .report-stat .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; color: var(--text-secondary); }
+  .report-stat .value { font-size: 19px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .report-stat .value.pos { color: var(--success); }
+  .report-stat .value.neg { color: var(--danger); }
+  .report-stat .value.rev { color: var(--brand-blue); }
+  table.report-table { width: 100%; border-collapse: collapse; font-size: 13px; background: #fff; border-radius: 8px; overflow: hidden; }
+  table.report-table th, table.report-table td { padding: 9px 11px; border-bottom: 1px solid var(--border); }
+  table.report-table th { background: var(--muted); text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.3px; color: var(--text-secondary); }
+  table.report-table tr:last-child td { border-bottom: none; }
+  table.report-table tfoot td { background: var(--muted); font-weight: 700; }
+
+  @media print {
+    header, .panel:not(.report-panel), .actions, .filters, button { display: none !important; }
+    body { background: #fff; }
+    .container { max-width: 100%; padding: 0; }
+    .report { background: #fff; border: none; padding: 0; }
+  }
+  .report-panel.has-report .report-empty { display: none; }
+  .report-empty { text-align: center; color: var(--text-secondary); font-style: italic; padding: 22px; }
+  .config { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-end; }
+  .config > div { flex: 1; min-width: 130px; }
+  .filters { display: flex; gap: 10px; align-items: center; margin-bottom: 16px; flex-wrap: wrap; }
+  .filters select, .filters input { width: auto; min-width: 140px; }
+  .small { font-size: 12px; color: var(--text-secondary); }
+
+  #flash-msg {
+    position: fixed; bottom: 20px; right: 20px; background: var(--ink); color: #fff; padding: 11px 18px;
+    border-radius: var(--radius-sm); font-size: 13px; box-shadow: var(--shadow-md); opacity: 0; transition: opacity 0.2s; z-index: 1000;
+  }
+
+  @media (max-width: 640px) {
+    header { padding: 16px 18px; }
+    .panel { padding: 16px 16px; }
+    .container { padding: 0 14px 50px; }
+    th, td { padding: 8px 7px; font-size: 12px; }
+    .stat { padding: 13px 14px; }
+  }
+</style>
 </head>
 <body>
-
-<div class="app-shell">
-  <div class="sidebar-backdrop" id="sidebar-backdrop" onclick="closeMobileNav()"></div>
-  <aside class="sidebar" id="sidebar"></aside>
-
-  <div class="main-col">
-    <div class="topbar">
-      <button class="hamburger" onclick="toggleMobileNav()" aria-label="Open menu">☰</button>
-      <strong id="topbar-title">Dashboard</strong>
-      <span style="width:32px;"></span>
-    </div>
-    <main class="view-root" id="view-root"></main>
+<header>
+  <svg class="brand-mark" width="38" height="38" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <g stroke="#ffffff" stroke-width="3.6" stroke-linecap="round">
+      <line x1="4" y1="4" x2="30" y2="30" />
+      <line x1="30" y1="4" x2="4" y2="30" />
+    </g>
+    <g stroke="#7573ff" stroke-width="3.6" stroke-linecap="round" opacity="0.95">
+      <line x1="4" y1="9" x2="25" y2="30" />
+      <line x1="30" y1="9" x2="9" y2="30" />
+    </g>
+  </svg>
+  <div class="brand-text">
+    <h1>Lush Pressure Washing — Business Tracker</h1>
+    <p>Track jobs, costs, and profit at a glance.</p>
   </div>
+</header>
+
+<div class="container">
+
+  <!-- Summary -->
+  <div class="panel">
+    <h2><span class="icon">💰</span>Summary</h2>
+    <div class="summary-grid">
+      <div class="stat revenue">
+        <div class="stat-icon">💵</div>
+        <div><div class="label">Gross Revenue</div><div class="value" id="stat-revenue">$0.00</div></div>
+      </div>
+      <div class="stat cost">
+        <div class="stat-icon">🧾</div>
+        <div><div class="label">Total Deductions</div><div class="value" id="stat-cost">$0.00</div></div>
+      </div>
+      <div class="stat profit" id="stat-profit-card">
+        <div class="stat-icon">📈</div>
+        <div><div class="label">Net Profit</div><div class="value" id="stat-profit">$0.00</div><div class="small" id="stat-profit-pct" style="margin-top:2px;">—</div></div>
+      </div>
+      <div class="stat">
+        <div class="stat-icon" style="background:var(--muted);color:var(--text-secondary);">🧮</div>
+        <div><div class="label">Jobs Logged</div><div class="value" id="stat-count">0</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Monthly Report -->
+  <div class="panel report-panel" id="report-panel">
+    <h2><span class="icon">📅</span>Monthly Report</h2>
+    <div class="filters">
+      <label class="small" style="margin:0;">Pick a month:</label>
+      <input type="month" id="report-month" />
+      <button onclick="generateReport()">📊 Generate Report</button>
+      <button class="secondary" onclick="clearReport()">Clear</button>
+      <span style="flex:1;"></span>
+      <button class="secondary" onclick="window.print()">🖨️ Print / Save as PDF</button>
+    </div>
+    <div id="report-output">
+      <div class="report-empty">Select a month and click "Generate Report" to see a full breakdown.</div>
+    </div>
+  </div>
+
+  <!-- Settings / Cost rates -->
+  <div class="panel">
+    <h2><span class="icon">⚙️</span>Cost Rates</h2>
+    <div class="config">
+      <div>
+        <label for="rate-chemical">Chemical ($ per litre)</label>
+        <input type="number" id="rate-chemical" step="0.01" min="0" value="4.50" />
+      </div>
+      <div>
+        <label for="rate-petrol">Petrol ($ per litre)</label>
+        <input type="number" id="rate-petrol" step="0.01" min="0" value="2.20" />
+      </div>
+      <div>
+        <label for="rate-labour">Labour ($ per hour)</label>
+        <input type="number" id="rate-labour" step="0.01" min="0" value="25.00" />
+      </div>
+      <button onclick="saveRates()">💾 Save Rates</button>
+    </div>
+    <p class="small" style="margin: 12px 0 0;">These rates auto-fill the price fields when you enter a quantity on a new job. You can always override the price directly when logging a job.</p>
+  </div>
+
+  <!-- Employees -->
+  <div class="panel">
+    <h2><span class="icon">👷</span>Employees</h2>
+    <div style="display:flex; gap:8px; margin-bottom: 14px; flex-wrap: wrap;">
+      <input type="text" id="new-employee" placeholder="Add employee name" style="flex:1; min-width: 180px;" />
+      <button onclick="addEmployee()">➕ Add</button>
+    </div>
+    <div id="employee-list">
+      <span class="small">No employees yet.</span>
+    </div>
+  </div>
+
+  <!-- Add Job -->
+  <div class="panel">
+    <h2 id="job-form-title"><span class="icon">🧽</span>Log a Job</h2>
+    <div class="row">
+      <div>
+        <label for="job-date">Date</label>
+        <input type="date" id="job-date" />
+      </div>
+      <div>
+        <label for="job-customer">Customer</label>
+        <input type="text" id="job-customer" placeholder="e.g. Mr. Smith" />
+      </div>
+      <div>
+        <label for="job-address">Job Address</label>
+        <input type="text" id="job-address" placeholder="e.g. 12 Oak Street" />
+      </div>
+      <div>
+        <label for="job-employee">Employee</label>
+        <select id="job-employee">
+          <option value="">Select...</option>
+        </select>
+      </div>
+      <div>
+        <label for="job-revenue">Gross Revenue ($)</label>
+        <input type="number" id="job-revenue" step="0.01" min="0" placeholder="0.00" oninput="updateCalcPreview()" />
+      </div>
+      <div>
+        <label for="job-chemical">Chemical (litres)</label>
+        <input type="number" id="job-chemical" step="0.1" min="0" placeholder="0" oninput="autoPrice('chemical')" />
+      </div>
+      <div>
+        <label for="job-chemical-price">Chemical cost ($)</label>
+        <input type="number" id="job-chemical-price" step="0.01" min="0" placeholder="0.00" oninput="updateCalcPreview()" />
+      </div>
+      <div>
+        <label for="job-petrol">Petrol (litres)</label>
+        <input type="number" id="job-petrol" step="0.1" min="0" placeholder="0" oninput="autoPrice('petrol')" />
+      </div>
+      <div>
+        <label for="job-petrol-price">Petrol cost ($)</label>
+        <input type="number" id="job-petrol-price" step="0.01" min="0" placeholder="0.00" oninput="updateCalcPreview()" />
+      </div>
+      <div>
+        <label for="job-hours">Hours worked</label>
+        <input type="number" id="job-hours" step="0.25" min="0" placeholder="0" oninput="autoPrice('labour')" />
+      </div>
+      <div>
+        <label for="job-labour-price">Labour cost ($)</label>
+        <input type="number" id="job-labour-price" step="0.01" min="0" placeholder="0.00" oninput="updateCalcPreview()" />
+      </div>
+      <div>
+        <label for="job-recurring-btn">Recurring customer?</label>
+        <button type="button" id="job-recurring-btn" class="recurring-toggle" onclick="toggleRecurring()">Not recurring</button>
+      </div>
+      <div>
+        <label for="job-status-btn">Status</label>
+        <button type="button" id="job-status-btn" class="status-toggle" onclick="toggleStatus()">Pending</button>
+      </div>
+      <div>
+        <label for="job-source">Job source</label>
+        <select id="job-source">
+          <option value="">Select...</option>
+          <option value="Facebook ads">Facebook ads</option>
+          <option value="Google ads">Google ads</option>
+          <option value="Mailbox drops">Mailbox drops</option>
+          <option value="Yard signs">Yard signs</option>
+          <option value="Door knock">Door knock</option>
+          <option value="Word-of-mouth">Word-of-mouth</option>
+        </select>
+      </div>
+      <div>
+        <label for="job-notes">Notes (optional)</label>
+        <input type="text" id="job-notes" placeholder="Anything to remember" />
+      </div>
+    </div>
+    <div class="calc-preview" id="job-calc-preview"></div>
+    <div class="actions">
+      <button id="save-job-btn" onclick="saveJob()">💾 Save Job</button>
+      <button class="secondary" onclick="resetJobForm()">Clear</button>
+      <span id="edit-indicator" class="small" style="display:none;">Editing existing job</span>
+    </div>
+  </div>
+
+  <!-- Jobs Table -->
+  <div class="panel">
+    <h2><span class="icon">📋</span>Jobs</h2>
+    <div class="filters">
+      <label class="small" style="margin:0;">Filter:</label>
+      <select id="filter-employee" onchange="renderJobs()">
+        <option value="">All employees</option>
+      </select>
+      <input type="month" id="filter-month" onchange="renderJobs()" />
+      <button class="secondary" onclick="clearFilters()">Clear filters</button>
+      <span style="flex:1;"></span>
+      <button class="secondary" onclick="exportCSV()">⬇️ Export CSV</button>
+    </div>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Status</th>
+            <th>Customer</th>
+            <th>Address</th>
+            <th>Employee</th>
+            <th class="num">Revenue</th>
+            <th class="num">Chemical (L)</th>
+            <th class="num">Chemical $</th>
+            <th class="num">Petrol (L)</th>
+            <th class="num">Petrol $</th>
+            <th class="num">Labour (H)</th>
+            <th class="num">Labour $</th>
+            <th class="num">Total Deductions</th>
+            <th class="num">Profit</th>
+            <th class="num">Profit %</th>
+            <th>Source</th>
+            <th>Notes</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="jobs-table">
+        </tbody>
+      </table>
+    </div>
+    <div id="empty-state" class="empty">No jobs logged yet. Add your first job above.</div>
+  </div>
+
 </div>
 
-<!-- Core -->
-<script src="js/utils.js"></script>
-<script src="js/data.js"></script>
-<script src="js/logo.js"></script>
-<script src="js/charts.js"></script>
-<script src="js/router.js"></script>
-
-<!-- Views (order matters: jobs.js defines jobOptionsHTML used by several others;
-     recurring.js defines recurringDueBadge used by dashboard.js) -->
-<script src="js/views/jobs.js"></script>
-<script src="js/views/leads.js"></script>
-<script src="js/views/customers.js"></script>
-<script src="js/views/quotes.js"></script>
-<script src="js/views/recurring.js"></script>
-<script src="js/views/employees.js"></script>
-<script src="js/views/expenses.js"></script>
-<script src="js/views/dashboard.js"></script>
-<script src="js/views/reports.js"></script>
-<script src="js/views/settings.js"></script>
-
 <script>
-  renderApp();
-  if ('serviceWorker' in navigator) {
-    // file:// has no origin for a service worker to register against — only
-    // register once this is actually served over http(s).
-    if (location.protocol !== 'file:') {
-      window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  // ---------- State ----------
+  let jobs = JSON.parse(localStorage.getItem('lush_jobs') || 'null')
+          || JSON.parse(localStorage.getItem('pwb_jobs') || '[]');
+  let employees = JSON.parse(localStorage.getItem('lush_employees') || 'null')
+               || JSON.parse(localStorage.getItem('pwb_employees') || '[]');
+  let rates = JSON.parse(localStorage.getItem('lush_rates') || 'null')
+           || (JSON.parse(localStorage.getItem('lush_settings') || 'null') || {}).rates
+           || JSON.parse(localStorage.getItem('pwb_rates') || 'null')
+           || { chemical: 4.50, petrol: 2.20, labour: 25.00 };
+  // Older data used 'finished'/'pending' status strings; the CRM-era build used
+  // 'Completed'/'Pending'/etc — normalise everything back to this page's
+  // simple Pending/Finished toggle so nothing entered earlier is lost.
+  jobs = jobs.map(j => ({ ...j, status: (j.status === 'finished' || j.status === 'Completed') ? 'finished' : 'pending' }));
+  let editingId = null;
+
+  // ---------- Persistence ----------
+  function saveJobs() { localStorage.setItem('lush_jobs', JSON.stringify(jobs)); }
+  function saveEmployees() { localStorage.setItem('lush_employees', JSON.stringify(employees)); }
+  function saveRatesToStorage() { localStorage.setItem('lush_rates', JSON.stringify(rates)); }
+
+  // ---------- Helpers ----------
+  function fmt(n) { return '$' + Number(n || 0).toFixed(2); }
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function localDateStr(d) {
+    d = d || new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function todayISO() { return localDateStr(new Date()); }
+
+  // Returns the dollar cost for a single deduction: entered price if present,
+  // otherwise falls back to quantity × rate (used by older jobs).
+  function chemPrice(job) {
+    if (job.chemicalPrice != null) return job.chemicalPrice;
+    const r = job.rates || rates;
+    return (job.chemical || 0) * r.chemical;
+  }
+  function petrolPrice(job) {
+    if (job.petrolPrice != null) return job.petrolPrice;
+    const r = job.rates || rates;
+    return (job.petrol || 0) * r.petrol;
+  }
+  function labourPrice(job) {
+    if (job.labourPrice != null) return job.labourPrice;
+    const r = job.rates || rates;
+    return (job.hours || 0) * r.labour;
+  }
+  function jobCost(job) { return chemPrice(job) + petrolPrice(job) + labourPrice(job); }
+
+  // Recurring toggle
+  function toggleRecurring() {
+    const btn = document.getElementById('job-recurring-btn');
+    const active = btn.classList.toggle('active');
+    btn.textContent = active ? '🔁 Recurring' : 'Not recurring';
+  }
+  function setRecurringUI(isRecurring) {
+    const btn = document.getElementById('job-recurring-btn');
+    btn.classList.toggle('active', !!isRecurring);
+    btn.textContent = isRecurring ? '🔁 Recurring' : 'Not recurring';
+  }
+
+  // Status toggle (Pending / Finished)
+  function toggleStatus() {
+    const btn = document.getElementById('job-status-btn');
+    const finished = btn.classList.toggle('finished');
+    btn.textContent = finished ? '✅ Finished' : 'Pending';
+  }
+  function setStatusUI(isFinished) {
+    const btn = document.getElementById('job-status-btn');
+    btn.classList.toggle('finished', !!isFinished);
+    btn.textContent = isFinished ? '✅ Finished' : 'Pending';
+  }
+
+  // Toggle a job's status directly from the table row (no edit needed)
+  function quickToggleStatus(id) {
+    const idx = jobs.findIndex(j => j.id === id);
+    if (idx < 0) return;
+    jobs[idx].status = jobs[idx].status === 'finished' ? 'pending' : 'finished';
+    saveJobs();
+    renderJobs();
+  }
+
+  // Auto-populate the price field from rate × quantity. User can override.
+  function autoPrice(kind) {
+    if (kind === 'chemical') {
+      const qty = parseFloat(document.getElementById('job-chemical').value) || 0;
+      document.getElementById('job-chemical-price').value = (qty * rates.chemical).toFixed(2);
+    } else if (kind === 'petrol') {
+      const qty = parseFloat(document.getElementById('job-petrol').value) || 0;
+      document.getElementById('job-petrol-price').value = (qty * rates.petrol).toFixed(2);
+    } else if (kind === 'labour') {
+      const qty = parseFloat(document.getElementById('job-hours').value) || 0;
+      document.getElementById('job-labour-price').value = (qty * rates.labour).toFixed(2);
     }
+    updateCalcPreview();
+  }
+
+  // Live-updating Total Deductions / Net Profit / Profit % preview —
+  // recalculates on every relevant edit, before the job is even saved.
+  function updateCalcPreview() {
+    const el = document.getElementById('job-calc-preview');
+    if (!el) return;
+    const revenue = parseFloat(document.getElementById('job-revenue').value) || 0;
+    const chem = parseFloat(document.getElementById('job-chemical-price').value) || 0;
+    const pet = parseFloat(document.getElementById('job-petrol-price').value) || 0;
+    const lab = parseFloat(document.getElementById('job-labour-price').value) || 0;
+    const deductions = chem + pet + lab;
+    const profit = revenue - deductions;
+    const cls = profit >= 0 ? 'pos' : 'neg';
+    const marginText = revenue > 0 ? (profit / revenue * 100).toFixed(1) + '%' : '—';
+    el.innerHTML =
+      '<span>🧾 <strong>Total Deductions:</strong> ' + fmt(deductions) + '</span>' +
+      '<span>📈 <strong>Net Profit:</strong> <span class="' + cls + '">' + fmt(profit) + '</span></span>' +
+      '<span>📊 <strong>Profit %:</strong> <span class="' + cls + '">' + marginText + '</span></span>';
+  }
+
+  // ---------- Rates ----------
+  function loadRatesUI() {
+    document.getElementById('rate-chemical').value = rates.chemical;
+    document.getElementById('rate-petrol').value = rates.petrol;
+    document.getElementById('rate-labour').value = rates.labour;
+  }
+  function saveRates() {
+    rates = {
+      chemical: parseFloat(document.getElementById('rate-chemical').value) || 0,
+      petrol: parseFloat(document.getElementById('rate-petrol').value) || 0,
+      labour: parseFloat(document.getElementById('rate-labour').value) || 0
+    };
+    saveRatesToStorage();
+    renderJobs();
+    flash('Rates saved.');
+  }
+
+  // ---------- Employees ----------
+  function addEmployee() {
+    const input = document.getElementById('new-employee');
+    const name = input.value.trim();
+    if (!name) return;
+    if (employees.some(e => e.toLowerCase() === name.toLowerCase())) {
+      alert('That employee already exists.');
+      return;
+    }
+    employees.push(name);
+    saveEmployees();
+    input.value = '';
+    renderEmployees();
+    renderEmployeeOptions();
+  }
+  function removeEmployee(name) {
+    if (!confirm('Remove ' + name + '? Their existing jobs will remain.')) return;
+    employees = employees.filter(e => e !== name);
+    saveEmployees();
+    renderEmployees();
+    renderEmployeeOptions();
+  }
+  function renderEmployees() {
+    const el = document.getElementById('employee-list');
+    if (employees.length === 0) {
+      el.innerHTML = '<span class="small">No employees yet.</span>';
+      return;
+    }
+    el.innerHTML = employees.map(name =>
+      '<span class="employee-chip">👤 ' + escapeHTML(name) +
+      '<button onclick="removeEmployee(\'' + escapeAttr(name) + '\')" title="Remove">&times;</button></span>'
+    ).join('');
+  }
+  function renderEmployeeOptions() {
+    const sel = document.getElementById('job-employee');
+    const filterSel = document.getElementById('filter-employee');
+    const currentVal = sel.value;
+    const currentFilter = filterSel.value;
+    sel.innerHTML = '<option value="">Select...</option>' +
+      employees.map(e => '<option value="' + escapeAttr(e) + '">' + escapeHTML(e) + '</option>').join('');
+    filterSel.innerHTML = '<option value="">All employees</option>' +
+      employees.map(e => '<option value="' + escapeAttr(e) + '">' + escapeHTML(e) + '</option>').join('');
+    if (employees.includes(currentVal)) sel.value = currentVal;
+    if (employees.includes(currentFilter)) filterSel.value = currentFilter;
+  }
+
+  // ---------- Jobs ----------
+  function saveJob() {
+    const date = document.getElementById('job-date').value;
+    const customer = document.getElementById('job-customer').value.trim();
+    const address = document.getElementById('job-address').value.trim();
+    const employee = document.getElementById('job-employee').value;
+    const revenue = parseFloat(document.getElementById('job-revenue').value) || 0;
+    const chemical = parseFloat(document.getElementById('job-chemical').value) || 0;
+    const petrol = parseFloat(document.getElementById('job-petrol').value) || 0;
+    const hours = parseFloat(document.getElementById('job-hours').value) || 0;
+    const chemicalPriceVal = document.getElementById('job-chemical-price').value;
+    const petrolPriceVal = document.getElementById('job-petrol-price').value;
+    const labourPriceVal = document.getElementById('job-labour-price').value;
+    const chemicalPrice = chemicalPriceVal === '' ? null : (parseFloat(chemicalPriceVal) || 0);
+    const petrolPrice_ = petrolPriceVal === '' ? null : (parseFloat(petrolPriceVal) || 0);
+    const labourPrice_ = labourPriceVal === '' ? null : (parseFloat(labourPriceVal) || 0);
+    const source = document.getElementById('job-source').value;
+    const recurring = document.getElementById('job-recurring-btn').classList.contains('active');
+    const status = document.getElementById('job-status-btn').classList.contains('finished') ? 'finished' : 'pending';
+    const notes = document.getElementById('job-notes').value.trim();
+
+    if (!date) return alert('Please pick a date.');
+    if (!customer) return alert('Please enter a customer/job name.');
+
+    const job = {
+      id: editingId || uid(),
+      date, customer, address, employee, revenue,
+      chemical, petrol, hours,
+      chemicalPrice, petrolPrice: petrolPrice_, labourPrice: labourPrice_,
+      source, recurring, status, notes,
+      rates: { ...rates }
+    };
+
+    if (editingId) {
+      const idx = jobs.findIndex(j => j.id === editingId);
+      if (idx >= 0) {
+        // preserve original rates snapshot from when first saved
+        job.rates = jobs[idx].rates || rates;
+        jobs[idx] = job;
+      }
+    } else {
+      jobs.push(job);
+    }
+
+    saveJobs();
+    resetJobForm();
+    renderJobs();
+    flash(editingId ? 'Job updated.' : 'Job saved.');
+    editingId = null;
+  }
+
+  function editJob(id) {
+    const job = jobs.find(j => j.id === id);
+    if (!job) return;
+    editingId = id;
+    document.getElementById('job-date').value = job.date;
+    document.getElementById('job-customer').value = job.customer;
+    document.getElementById('job-address').value = job.address || '';
+    document.getElementById('job-employee').value = job.employee || '';
+    document.getElementById('job-revenue').value = job.revenue;
+    document.getElementById('job-chemical').value = job.chemical;
+    document.getElementById('job-petrol').value = job.petrol;
+    document.getElementById('job-hours').value = job.hours;
+    document.getElementById('job-chemical-price').value = job.chemicalPrice != null ? job.chemicalPrice : chemPrice(job).toFixed(2);
+    document.getElementById('job-petrol-price').value = job.petrolPrice != null ? job.petrolPrice : petrolPrice(job).toFixed(2);
+    document.getElementById('job-labour-price').value = job.labourPrice != null ? job.labourPrice : labourPrice(job).toFixed(2);
+    document.getElementById('job-source').value = job.source || '';
+    setRecurringUI(job.recurring);
+    setStatusUI(job.status === 'finished');
+    document.getElementById('job-notes').value = job.notes || '';
+    document.getElementById('save-job-btn').innerHTML = '💾 Update Job';
+    document.getElementById('edit-indicator').style.display = 'inline';
+    document.getElementById('job-form-title').innerHTML = '<span class="icon">🧽</span>Edit Job';
+    updateCalcPreview();
+    window.scrollTo({ top: document.getElementById('job-form-title').offsetTop - 20, behavior: 'smooth' });
+  }
+
+  function deleteJob(id) {
+    if (!confirm('Delete this job?')) return;
+    jobs = jobs.filter(j => j.id !== id);
+    saveJobs();
+    renderJobs();
+  }
+
+  function resetJobForm() {
+    editingId = null;
+    document.getElementById('job-date').value = todayISO();
+    document.getElementById('job-customer').value = '';
+    document.getElementById('job-address').value = '';
+    document.getElementById('job-employee').value = '';
+    document.getElementById('job-revenue').value = '';
+    document.getElementById('job-chemical').value = '';
+    document.getElementById('job-petrol').value = '';
+    document.getElementById('job-hours').value = '';
+    document.getElementById('job-chemical-price').value = '';
+    document.getElementById('job-petrol-price').value = '';
+    document.getElementById('job-labour-price').value = '';
+    document.getElementById('job-source').value = '';
+    setRecurringUI(false);
+    setStatusUI(false);
+    document.getElementById('job-notes').value = '';
+    document.getElementById('save-job-btn').innerHTML = '💾 Save Job';
+    document.getElementById('edit-indicator').style.display = 'none';
+    document.getElementById('job-form-title').innerHTML = '<span class="icon">🧽</span>Log a Job';
+    updateCalcPreview();
+  }
+
+  function clearFilters() {
+    document.getElementById('filter-employee').value = '';
+    document.getElementById('filter-month').value = '';
+    renderJobs();
+  }
+
+  // ---------- Render ----------
+  function getFilteredJobs() {
+    const empFilter = document.getElementById('filter-employee').value;
+    const monthFilter = document.getElementById('filter-month').value; // YYYY-MM
+    return jobs
+      .filter(j => !empFilter || j.employee === empFilter)
+      .filter(j => !monthFilter || (j.date && j.date.startsWith(monthFilter)))
+      .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  }
+
+  function renderJobs() {
+    const tbody = document.getElementById('jobs-table');
+    const empty = document.getElementById('empty-state');
+    const filtered = getFilteredJobs();
+
+    let totalRev = 0, totalCost = 0;
+
+    if (filtered.length === 0) {
+      tbody.innerHTML = '';
+      empty.style.display = 'block';
+      empty.textContent = jobs.length === 0
+        ? 'No jobs logged yet. Add your first job above.'
+        : 'No jobs match the current filters.';
+    } else {
+      empty.style.display = 'none';
+      // First pass to compute monthly subtotals so the divider row can show them
+      const monthAgg = {};
+      filtered.forEach(j => {
+        const m = (j.date || '').slice(0, 7);
+        if (!monthAgg[m]) monthAgg[m] = { jobs: 0, revenue: 0, deductions: 0, profit: 0 };
+        const c = chemPrice(j) + petrolPrice(j) + labourPrice(j);
+        monthAgg[m].jobs++;
+        monthAgg[m].revenue += j.revenue || 0;
+        monthAgg[m].deductions += c;
+        monthAgg[m].profit += (j.revenue || 0) - c;
+      });
+
+      let lastMonth = null;
+      const COL_COUNT = 18; // total table columns including status & actions
+      tbody.innerHTML = filtered.map(job => {
+        const chemCost = chemPrice(job);
+        const petrolCost = petrolPrice(job);
+        const labourCost = labourPrice(job);
+        const cost = chemCost + petrolCost + labourCost;
+        const profit = (job.revenue || 0) - cost;
+        totalRev += job.revenue || 0;
+        totalCost += cost;
+        const profitClass = profit >= 0 ? 'pos' : 'neg';
+        const profitPct = (job.revenue || 0) > 0
+          ? (profit / job.revenue * 100).toFixed(1) + '%'
+          : '—';
+
+        // Month divider — insert when the month changes (date sorted desc, so this fires at the start of each new month group)
+        let dividerHTML = '';
+        const thisMonth = (job.date || '').slice(0, 7);
+        if (thisMonth && thisMonth !== lastMonth) {
+          const agg = monthAgg[thisMonth];
+          dividerHTML = '<tr class="month-divider"><td colspan="' + COL_COUNT + '">' +
+            (thisMonth ? monthLabel(thisMonth) : 'Undated') +
+            '<span class="month-stats">' + agg.jobs + ' job' + (agg.jobs === 1 ? '' : 's') + ' · Gross Revenue ' + fmt(agg.revenue) + ' · Deductions ' + fmt(agg.deductions) + ' · Profit ' + fmt(agg.profit) + '</span>' +
+            '</td></tr>';
+          lastMonth = thisMonth;
+        }
+
+        const isFinished = job.status === 'finished';
+        const statusBadge = '<span class="badge-status ' + (isFinished ? 'finished' : 'pending') + '" ' +
+          'onclick="quickToggleStatus(\'' + job.id + '\')" title="Click to toggle">' +
+          (isFinished ? '✅ Finished' : 'Pending') + '</span>';
+
+        return dividerHTML + '<tr class="' + (job.recurring ? 'recurring' : '') + '">' +
+          '<td>' + escapeHTML(job.date || '') + '</td>' +
+          '<td>' + statusBadge + '</td>' +
+          '<td><strong>' + escapeHTML(job.customer || '') + '</strong>' +
+            (job.recurring ? '<span class="badge-recurring">Recurring</span>' : '') + '</td>' +
+          '<td>' + escapeHTML(job.address || '—') + '</td>' +
+          '<td>' + escapeHTML(job.employee || '—') + '</td>' +
+          '<td class="num">' + fmt(job.revenue) + '</td>' +
+          '<td class="num">' + Number(job.chemical || 0).toFixed(1) + '</td>' +
+          '<td class="num">' + fmt(chemCost) + '</td>' +
+          '<td class="num">' + Number(job.petrol || 0).toFixed(1) + '</td>' +
+          '<td class="num">' + fmt(petrolCost) + '</td>' +
+          '<td class="num">' + Number(job.hours || 0).toFixed(2) + '</td>' +
+          '<td class="num">' + fmt(labourCost) + '</td>' +
+          '<td class="num">' + fmt(cost) + '</td>' +
+          '<td class="num ' + profitClass + '">' + fmt(profit) + '</td>' +
+          '<td class="num ' + profitClass + '">' + profitPct + '</td>' +
+          '<td>' + escapeHTML(job.source || '—') + '</td>' +
+          '<td class="notes-cell">' + (job.notes ? escapeHTML(job.notes) : '') + '</td>' +
+          '<td class="actions-cell">' +
+            '<button class="icon-btn" onclick="editJob(\'' + job.id + '\')" title="Edit">✏️ Edit</button>' +
+            '<button class="icon-btn danger" onclick="deleteJob(\'' + job.id + '\')" title="Delete">🗑️ Del</button>' +
+          '</td>' +
+        '</tr>';
+      }).join('');
+    }
+
+    // Always compute totals against the FILTERED view so the summary reflects what you see
+    const profit = totalRev - totalCost;
+    document.getElementById('stat-revenue').textContent = fmt(totalRev);
+    document.getElementById('stat-cost').textContent = fmt(totalCost);
+    document.getElementById('stat-profit').textContent = fmt(profit);
+    document.getElementById('stat-profit-pct').textContent = totalRev > 0
+      ? (profit / totalRev * 100).toFixed(1) + '% margin'
+      : '—';
+    document.getElementById('stat-count').textContent = filtered.length;
+    const profitCard = document.getElementById('stat-profit-card');
+    profitCard.classList.toggle('neg', profit < 0);
+  }
+
+  // ---------- Monthly Report ----------
+  function generateReport() {
+    const month = document.getElementById('report-month').value; // YYYY-MM
+    if (!month || !/^\d{4}-\d{2}$/.test(month)) {
+      alert('Please pick a valid month first.');
+      return;
+    }
+
+    const monthJobs = jobs.filter(j => typeof j.date === 'string' && j.date.startsWith(month));
+    const out = document.getElementById('report-output');
+    const panel = document.getElementById('report-panel');
+
+    if (monthJobs.length === 0) {
+      panel.classList.remove('has-report');
+      out.innerHTML = '<div class="report-empty">No jobs logged for ' + monthLabel(month) + '. ' +
+        '<br><span class="small">You have ' + jobs.length + ' total jobs logged. Make sure jobs have dates in the selected month.</span></div>';
+      panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    panel.classList.add('has-report');
+
+    // Totals
+    let totalRev = 0, totalChem = 0, totalPetrol = 0, totalLabour = 0;
+    let totalChemL = 0, totalPetrolL = 0, totalHours = 0;
+    let recurringCount = 0, oneTimeCount = 0;
+    const byEmployee = {};
+    const bySource = {};
+
+    monthJobs.forEach(j => {
+      const rev = j.revenue || 0;
+      const cChem = chemPrice(j);
+      const cPet = petrolPrice(j);
+      const cLab = labourPrice(j);
+      totalRev += rev;
+      totalChem += cChem;
+      totalPetrol += cPet;
+      totalLabour += cLab;
+      totalChemL += j.chemical || 0;
+      totalPetrolL += j.petrol || 0;
+      totalHours += j.hours || 0;
+      if (j.recurring) recurringCount++; else oneTimeCount++;
+
+      const emp = j.employee || '(Unassigned)';
+      if (!byEmployee[emp]) byEmployee[emp] = { jobs: 0, revenue: 0, profit: 0 };
+      byEmployee[emp].jobs++;
+      byEmployee[emp].revenue += rev;
+      byEmployee[emp].profit += rev - (cChem + cPet + cLab);
+
+      const src = j.source || '(Not set)';
+      if (!bySource[src]) bySource[src] = { jobs: 0, revenue: 0 };
+      bySource[src].jobs++;
+      bySource[src].revenue += rev;
+    });
+
+    const totalDed = totalChem + totalPetrol + totalLabour;
+    const profit = totalRev - totalDed;
+    const margin = totalRev > 0 ? (profit / totalRev * 100) : 0;
+    const avgRev = totalRev / monthJobs.length;
+    const avgProfit = profit / monthJobs.length;
+
+    // Build HTML
+    let html = '';
+    html += '<div class="report-header">';
+    html += '<h3>' + monthLabel(month) + '</h3>';
+    html += '<div class="small">' + monthJobs.length + ' jobs logged</div>';
+    html += '</div>';
+
+    html += '<div class="report-section">';
+    html += '<h4>Summary</h4>';
+    html += '<div class="report-grid">';
+    html += stat('Gross Revenue', fmt(totalRev), 'rev');
+    html += stat('Total Deductions', fmt(totalDed));
+    html += stat('Net Profit', fmt(profit), profit >= 0 ? 'pos' : 'neg');
+    html += stat('Profit Margin', margin.toFixed(1) + '%', margin >= 0 ? 'pos' : 'neg');
+    html += stat('Avg Revenue / Job', fmt(avgRev), 'rev');
+    html += stat('Avg Profit / Job', fmt(avgProfit), avgProfit >= 0 ? 'pos' : 'neg');
+    html += '</div>';
+    html += '</div>';
+
+    html += '<div class="report-section">';
+    html += '<h4>Deductions Breakdown</h4>';
+    html += '<div class="report-grid">';
+    html += stat('Chemical', fmt(totalChem), '', totalChemL.toFixed(1) + ' L used');
+    html += stat('Petrol', fmt(totalPetrol), '', totalPetrolL.toFixed(1) + ' L used');
+    html += stat('Labour', fmt(totalLabour), '', totalHours.toFixed(2) + ' hours');
+    html += '</div>';
+    html += '</div>';
+
+    html += '<div class="report-section">';
+    html += '<h4>Customer Type</h4>';
+    html += '<div class="report-grid">';
+    html += stat('Recurring Jobs', recurringCount, '', recurringCount > 0 ? Math.round(recurringCount / monthJobs.length * 100) + '% of jobs' : '');
+    html += stat('One-time Jobs', oneTimeCount, '', oneTimeCount > 0 ? Math.round(oneTimeCount / monthJobs.length * 100) + '% of jobs' : '');
+    html += '</div>';
+    html += '</div>';
+
+    html += '<div class="report-section">';
+    html += '<h4>By Employee</h4>';
+    html += '<table class="report-table"><thead><tr><th>Employee</th><th class="num">Jobs</th><th class="num">Revenue</th><th class="num">Profit</th></tr></thead><tbody>';
+    Object.entries(byEmployee).sort((a,b) => b[1].revenue - a[1].revenue).forEach(([emp, d]) => {
+      html += '<tr><td>' + escapeHTML(emp) + '</td><td class="num">' + d.jobs + '</td><td class="num">' + fmt(d.revenue) + '</td><td class="num">' + fmt(d.profit) + '</td></tr>';
+    });
+    html += '</tbody><tfoot><tr><td>Total</td><td class="num">' + monthJobs.length + '</td><td class="num">' + fmt(totalRev) + '</td><td class="num">' + fmt(profit) + '</td></tr></tfoot></table>';
+    html += '</div>';
+
+    html += '<div class="report-section">';
+    html += '<h4>By Job Source</h4>';
+    html += '<table class="report-table"><thead><tr><th>Source</th><th class="num">Jobs</th><th class="num">Revenue</th><th class="num">% of Revenue</th></tr></thead><tbody>';
+    Object.entries(bySource).sort((a,b) => b[1].revenue - a[1].revenue).forEach(([src, d]) => {
+      const pct = totalRev > 0 ? (d.revenue / totalRev * 100).toFixed(1) + '%' : '—';
+      html += '<tr><td>' + escapeHTML(src) + '</td><td class="num">' + d.jobs + '</td><td class="num">' + fmt(d.revenue) + '</td><td class="num">' + pct + '</td></tr>';
+    });
+    html += '</tbody></table>';
+    html += '</div>';
+
+    html += '<div class="report-section">';
+    html += '<h4>Jobs Included (' + monthJobs.length + ')</h4>';
+    html += '<table class="report-table"><thead><tr><th>Date</th><th>Customer</th><th>Employee</th><th class="num">Revenue</th><th class="num">Profit</th><th>Status</th></tr></thead><tbody>';
+    monthJobs.slice().sort((a,b) => (a.date || '').localeCompare(b.date || '')).forEach(j => {
+      const c = chemPrice(j) + petrolPrice(j) + labourPrice(j);
+      const p = (j.revenue || 0) - c;
+      html += '<tr>' +
+        '<td>' + escapeHTML(j.date || '') + '</td>' +
+        '<td>' + escapeHTML(j.customer || '') + '</td>' +
+        '<td>' + escapeHTML(j.employee || '—') + '</td>' +
+        '<td class="num">' + fmt(j.revenue) + '</td>' +
+        '<td class="num">' + fmt(p) + '</td>' +
+        '<td>' + (j.status === 'finished' ? '✅ Finished' : 'Pending') + '</td>' +
+      '</tr>';
+    });
+    html += '</tbody></table>';
+    html += '</div>';
+
+    out.innerHTML = html;
+    panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function clearReport() {
+    document.getElementById('report-month').value = '';
+    document.getElementById('report-panel').classList.remove('has-report');
+    document.getElementById('report-output').innerHTML =
+      '<div class="report-empty">Select a month and click "Generate Report" to see a full breakdown.</div>';
+  }
+
+  function stat(label, value, valueClass, sub) {
+    return '<div class="report-stat">' +
+      '<div class="label">' + label + '</div>' +
+      '<div class="value' + (valueClass ? ' ' + valueClass : '') + '">' + value + '</div>' +
+      (sub ? '<div class="sub" style="font-size:11px;color:var(--text-secondary);margin-top:2px;">' + sub + '</div>' : '') +
+    '</div>';
+  }
+
+  function monthLabel(yyyymm) {
+    const [y, m] = yyyymm.split('-').map(Number);
+    const names = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    return names[m - 1] + ' ' + y;
+  }
+
+  // ---------- Export ----------
+  function exportCSV() {
+    const filtered = getFilteredJobs();
+    if (filtered.length === 0) { alert('No jobs to export.'); return; }
+    const header = ['Date','Status','Customer','Address','Employee','Gross Revenue','Chemical (L)','Chemical $','Petrol (L)','Petrol $','Labour (H)','Labour $','Total Deductions','Net Profit','Profit %','Source','Recurring','Notes'];
+    const rows = filtered.map(j => {
+      const chemCost = chemPrice(j);
+      const petrolCost = petrolPrice(j);
+      const labourCost = labourPrice(j);
+      const cost = chemCost + petrolCost + labourCost;
+      const profit = (j.revenue || 0) - cost;
+      const profitPct = (j.revenue || 0) > 0 ? (profit / j.revenue * 100).toFixed(1) + '%' : '';
+      return [
+        j.date,
+        j.status === 'finished' ? 'Finished' : 'Pending',
+        j.customer,
+        j.address || '',
+        j.employee || '',
+        Number(j.revenue || 0).toFixed(2),
+        Number(j.chemical || 0).toFixed(1),
+        chemCost.toFixed(2),
+        Number(j.petrol || 0).toFixed(1),
+        petrolCost.toFixed(2),
+        Number(j.hours || 0).toFixed(2),
+        labourCost.toFixed(2),
+        cost.toFixed(2),
+        profit.toFixed(2),
+        profitPct,
+        j.source || '',
+        j.recurring ? 'Yes' : 'No',
+        j.notes || ''
+      ].map(csvEscape).join(',');
+    });
+    const csv = [header.join(','), ...rows].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'lush-pressure-washing-jobs-' + todayISO() + '.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  function csvEscape(v) {
+    const s = String(v ?? '');
+    if (/[",\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+
+  // ---------- Utilities ----------
+  function escapeHTML(s) {
+    return String(s).replace(/[&<>"']/g, c => ({
+      '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    }[c]));
+  }
+  function escapeAttr(s) {
+    return String(s).replace(/'/g, "\\'").replace(/"/g, '&quot;');
+  }
+
+  let flashTimer = null;
+  function flash(msg) {
+    const el = document.getElementById('flash-msg') || (() => {
+      const d = document.createElement('div');
+      d.id = 'flash-msg';
+      document.body.appendChild(d);
+      return d;
+    })();
+    el.textContent = msg;
+    el.style.opacity = '1';
+    clearTimeout(flashTimer);
+    flashTimer = setTimeout(() => { el.style.opacity = '0'; }, 1800);
+  }
+
+  // ---------- Boot ----------
+  loadRatesUI();
+  renderEmployees();
+  renderEmployeeOptions();
+  resetJobForm();
+  renderJobs();
+
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
   }
 </script>
 </body>

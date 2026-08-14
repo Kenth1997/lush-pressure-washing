@@ -1,7 +1,7 @@
 {
-  "name": "Lush Pressure Washing — Business OS",
-  "short_name": "Lush Business OS",
-  "description": "Jobs, leads, quotes, customers, and reporting for Lush Pressure Washing.",
+  "name": "Lush Pressure Washing — Business Tracker",
+  "short_name": "Lush Tracker",
+  "description": "Track jobs, costs, and profit for Lush Pressure Washing.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

@@ -6,32 +6,17 @@
    pick up the new version instead of serving stale files.
    ========================================================= */
 
-const CACHE_NAME = 'lush-pwb-v1';
+const CACHE_NAME = 'lush-pwb-v2';
 
 const PRECACHE_URLS = [
   './',
   './index.html',
   './manifest.json',
-  './css/styles.css',
-  './js/utils.js',
-  './js/data.js',
-  './js/logo.js',
-  './js/charts.js',
-  './js/router.js',
-  './js/views/jobs.js',
-  './js/views/leads.js',
-  './js/views/customers.js',
-  './js/views/quotes.js',
-  './js/views/recurring.js',
-  './js/views/employees.js',
-  './js/views/expenses.js',
-  './js/views/dashboard.js',
-  './js/views/reports.js',
-  './js/views/settings.js',
   './assets/icon-192.png',
   './assets/icon-512.png',
   './assets/icon-512-maskable.png',
-  './assets/apple-touch-icon.png'
+  './assets/apple-touch-icon.png',
+  './assets/favicon-32.png'
 ];
 
 self.addEventListener('install', event => {
